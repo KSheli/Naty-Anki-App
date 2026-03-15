@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Flashcards</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #111113;
+      --surface:  #1c1c1f;
+      --surface2: #28282c;
+      --border:   #333337;
+      --text:     #f0f0f2;
+      --muted:    #8e8e96;
+      --accent:   #4f9eff;
+      --green:    #3fb950;
+      --blue:     #388bfd;
+      --red:      #f85149;
+      --radius:   14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Screens */
+    .screen { display: none; padding: 20px 18px 48px; }
+    .screen.active { display: block; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .header h1 { font-size: 26px; font-weight: 700; }
+    .header h2 { font-size: 22px; font-weight: 600; }
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      margin-left: -6px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 17px 20px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: filter 0.12s;
+    }
+    .btn:active { filter: brightness(0.78); }
+    .btn-primary   { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface2); color: var(--text); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue  { background: var(--blue);  color: #fff; }
+    .btn-red   { background: var(--red);   color: #fff; }
+
+    /* Filter section */
+    .filter-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-row + .filter-label { margin-top: 14px; }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      background: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip.active          { border-color: var(--accent); color: var(--accent);  background: rgba(79,158,255,.12); }
+    .chip.active.c-green  { border-color: var(--green);  color: var(--green);   background: rgba(63,185,80,.12); }
+    .chip.active.c-blue   { border-color: var(--blue);   color: var(--blue);    background: rgba(56,139,253,.12); }
+    .chip.active.c-red    { border-color: var(--red);    color: var(--red);     background: rgba(248,81,73,.12); }
+
+    /* Divider */
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* Topic list */
+    .topic-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .topic-item:active { filter: brightness(0.78); }
+    .topic-name  { font-size: 19px; font-weight: 600; }
+    .topic-meta  { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .topic-arrow { color: var(--muted); font-size: 22px; }
+
+    /* Dot badges */
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-green { background: var(--green); }
+    .dot-blue  { background: var(--blue); }
+    .dot-red   { background: var(--red); }
+    .dot-none  { background: var(--border); }
+    .dot-badge { display: flex; align-items: center; gap: 3px; font-size: 12px; }
+
+    /* Subsection list */
+    .subsec-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .subsec-item:active { filter: brightness(0.78); }
+    .subsec-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+    .subsec-name { font-size: 17px; font-weight: 600; line-height: 1.35; flex: 1; padding-right: 10px; }
+    .subsec-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .rating-bar {
+      display: flex;
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--border);
+      margin-top: 10px;
+    }
+    .rbar-seg { height: 100%; }
+
+    /* Edit button */
+    .edit-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+      flex-shrink: 0;
+      line-height: 1;
+      border-radius: 6px;
+    }
+    .edit-btn:active { color: var(--accent); }
+
+    /* Action cards */
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+    }
+    .action-card:active { filter: brightness(0.78); }
+    .action-icon { font-size: 26px; line-height: 1; }
+    .action-text h3 { font-size: 17px; font-weight: 600; }
+    .action-text p  { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    /* Card list (topic detail) */
+    .card-list-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .card-list-q {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-list-q .dot { margin-top: 6px; }
+    .card-list-a { font-size: 14px; color: var(--muted); margin-top: 6px; padding-left: 17px; }
+
+    /* Forms */
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 18px;
+      font-family: inherit;
+      padding: 14px 16px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 110px; resize: vertical; }
+
+    /* Study */
+    .progress-wrap {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 2px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+    .card-progress { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 18px;
+    }
+    .card-question {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+    .reveal-block {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+    }
+    .reveal-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .reveal-text { font-size: 20px; line-height: 1.45; }
+    .user-ans-text { color: var(--muted); }
+
+    .rating-hint { font-size: 15px; color: var(--muted); text-align: center; margin-bottom: 12px; }
+    .rating-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Empty state */
+    .empty { text-align: center; padding: 44px 20px; color: var(--muted); }
+    .empty-icon { font-size: 46px; margin-bottom: 12px; }
+
+    /* Done screen */
+    .done-wrap { text-align: center; padding: 40px 10px; }
+    .done-icon  { font-size: 56px; margin-bottom: 14px; }
+    .done-title { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .done-sub   { color: var(--muted); margin-bottom: 32px; font-size: 16px; }
+
+    .gap    { height: 12px; }
+    .gap-lg { height: 20px; }
+  </style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="header"><h1>Flashcards</h1></div>
+
+  <div class="filter-section">
+    <div class="filter-label">Filter by Topic</div>
+    <div class="chip-row" id="filter-topic-chips"></div>
+    <div class="filter-label">Filter by Rating</div>
+    <div class="chip-row">
+      <button class="chip active"   data-rating="all"     onclick="setRatingFilter(this)">All</button>
+      <button class="chip c-green"  data-rating="green"   onclick="setRatingFilter(this)">Got it</button>
+      <button class="chip c-blue"   data-rating="blue"    onclick="setRatingFilter(this)">Practice</button>
+      <button class="chip c-red"    data-rating="red"     onclick="setRatingFilter(this)">Forgot</button>
+      <button class="chip"          data-rating="unrated" onclick="setRatingFilter(this)">New</button>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="studyFiltered()">Study Filtered Cards</button>
+  <div class="divider"></div>
+  <div id="topic-list"></div>
+  <button class="btn btn-secondary" onclick="goAddTopic()" style="margin-top:8px">+ New Topic</button>
+</div>
+
+
+<!-- ADD TOPIC -->
+<div id="screen-add-topic" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="showScreen('home')">&#8249;</button>
+    <h2>New Topic</h2>
+  </div>
+  <div class="form-group">
+    <label>Topic Name</label>
+    <input type="text" id="new-topic-input" placeholder="e.g. Pharmacology" />
+  </div>
+  <button class="btn btn-primary" onclick="createTopic()">Create Topic</button>
+</div>
+
+
+<!-- SUBSECTIONS -->
+<div id="screen-subsections" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="showScreen('home')">&#8249;</button>
+    <h2 id="subsec-topic-title"></h2>
+  </div>
+
+  <div class="filter-section">
+    <div class="filter-label">Filter by Rating</div>
+    <div class="chip-row">
+      <button class="chip active"   data-srating="all"     onclick="setSubsecRating(this)">All</button>
+      <button class="chip c-green"  data-srating="green"   onclick="setSubsecRating(this)">Got it</button>
+      <button class="chip c-blue"   data-srating="blue"    onclick="setSubsecRating(this)">Practice</button>
+      <button class="chip c-red"    data-srating="red"     onclick="setSubsecRating(this)">Forgot</button>
+      <button class="chip"          data-srating="unrated" onclick="setSubsecRating(this)">New</button>
+    </div>
+  </div>
+
+  <button id="study-all-btn" class="btn btn-primary" onclick="studyAllSubsections()">Study All</button>
+  <div class="divider"></div>
+  <div id="subsection-list"></div>
+  <div class="action-card" onclick="goToTopicDetail()" style="margin-top:8px">
+    <div class="action-icon">&#9998;</div>
+    <div class="action-text">
+      <h3>Add &amp; Edit Cards</h3>
+      <p>Add new cards or edit existing ones</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- TOPIC DETAIL -->
+<div id="screen-topic" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="showScreen('subsections')">&#8249;</button>
+    <h2 id="topic-screen-title"></h2>
+  </div>
+  <div class="action-card" onclick="goAddCard()">
+    <div class="action-icon">&#65291;</div>
+    <div class="action-text">
+      <h3>Add Flashcard</h3>
+      <p>Add a new question &amp; answer</p>
+    </div>
+  </div>
+  <div class="action-card" onclick="startTopicStudy()">
+    <div class="action-icon">&#9654;</div>
+    <div class="action-text">
+      <h3>Study This Topic</h3>
+      <p id="topic-card-count-label"></p>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div id="topic-card-list"></div>
+</div>
+
+
+<!-- ADD CARD -->
+<div id="screen-add-card" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="showScreen('topic')">&#8249;</button>
+    <h2>New Card</h2>
+  </div>
+  <div class="form-group">
+    <label>Question</label>
+    <textarea id="new-card-q" placeholder="Enter the question..."></textarea>
+  </div>
+  <div class="form-group">
+    <label>Answer</label>
+    <textarea id="new-card-a" placeholder="Enter the correct answer..."></textarea>
+  </div>
+  <button class="btn btn-primary" onclick="createCard()">Add Card</button>
+</div>
+
+
+<!-- STUDY -->
+<div id="screen-study" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="exitStudy()">&#8249;</button>
+    <h2>Study</h2>
+  </div>
+  <div id="study-body"></div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STORAGE LAYER
+// All persistence logic is here. To switch from localStorage
+// to a remote database or API, replace only this section.
+// ═══════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'fc_app_v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { topics: [] };
+  } catch {
+    return { topics: [] };
+  }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function storageSaveTopic(name) {
+  const data = loadData();
+  const topic = { id: uid(), name: name.trim(), cards: [] };
+  data.topics.push(topic);
+  saveData(data);
+  return topic;
+}
+
+function storageSaveCard(topicId, question, answer) {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === topicId);
+  if (!topic) return null;
+  const card = { id: uid(), question: question.trim(), answer: answer.trim(), rating: null, subsection: null };
+  topic.cards.push(card);
+  saveData(data);
+  return card;
+}
+
+function storageSetRating(topicId, cardId, rating) {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === topicId);
+  if (!topic) return;
+  const card = topic.cards.find(c => c.id === cardId);
+  if (card) { card.rating = rating; saveData(data); }
+}
+
+function storageUpdateCard(topicId, cardId, question, answer) {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === topicId);
+  if (!topic) return;
+  const card = topic.cards.find(c => c.id === cardId);
+  if (card) { card.question = question; card.answer = answer; saveData(data); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// END STORAGE LAYER
+// ═══════════════════════════════════════════════════════════
+
+
+// ── Preloaded Data ───────────────────────────────────────────
+// Embedded from preloaded_data.json. Only loaded on first run
+// (when localStorage is empty) so existing user data is never
+// overwritten.
+
+const PRELOADED_DATA = {
+  "chemistry_book": {
+    "1. Chemistry in our lives": [],
+    "1,1 Chemistry and chemicals": [
+      {"q":"que estudia la quimica","a":"matter (composicion, propiedades, structura, racciones)","rating":"green"},
+      {"q":"que es la materia","a":"Sustancias de este mundo. todo masa y ocupa un espacio","rating":"green"},
+      {"q":"que es una substancia  (chemical)","a":"sustancia misma compsision y propiedades whenever it;s found","rating":"blue"}
+    ],
+    "1.2 Scientific method: Thinking like a scientis": [
+      {"q":"que es el metodo cientifico","a":"proceso de los cientificos para observarla naturlieza, reunir data y explicar fenomenos naturales","rating":"green"},
+      {"q":"pasos metodo cientifico","a":"observacion  hypotesis, expermientacion , conclusion","rating":"green"},
+      {"q":"describe observaacion","a":"look nature, ask qestion siempre true? law","rating":"green"},
+      {"q":"hypotesys","a":"posible explicacion a la observacion o law. Need to be tested by experiemnts Thinks, believes, ...","rating":"green"},
+      {"q":"experiemtns","a":"relacion osbervacion con hypotesys","rating":"green"},
+      {"q":"conclusion/theory","a":"true(consistance result) or false hypotesys  Eje: study shows..","rating":"green"},
+      {"q":"que es science","a":"process make prediction about the wolr around us, what can not be","rating":"blue"}
+    ],
+    "1.3 Studying and learning chemistry": [],
+    "1.4 Key math skills for chemiestry": [
+      {"q":"matematica que se necesita","a":"place value, positive and negative value, percentage, solving equtions, graphs","rating":"red"},
+      {"q":"place values 25118 (nombres)","a":"25118 (2 thousands, hundreds, tens, ones)","rating":"green"},
+      {"q":"place value negativos 6.407","a":"(6 ones) .(4 tenths) (0 hundredths) (7 thousandths)","rating":"green"},
+      {"q":"porcentajes formula","a":"diviison, res * 100","rating":"red"},
+      {"q":"ecuations farehit to celclius","a":"conevrt celcius to fahrenheit (Tf = 1.8 (TC) + 32","rating":"red"},
+      {"q":"ciententific notation 2400","a":"2.4 X 110\u02c63","rating":"green"},
+      {"q":"siceintifi notation 0.00086","a":"8.6 X110\u02c6-4","rating":"green"}
+    ],
+    "1.5 Write numbers in scientific notation": [],
+    "unidad 2 Chemistry and measurements": [
+      {"q":"que es el SI  (Systeme International )","a":"systema todos los apises menos US","rating":"green"},
+      {"q":"que es metric system (UNIDADES)","a":"lo que usan cientificos y profesionales salud (cantidades)","rating":"green"},
+      {"q":"SI volumen vs metric","a":"m\u02c63 cubic meters L (liters), milliliter (mL)","rating":"green"},
+      {"q":"SI lenght vs metric","a":"meters (m)","rating":"green"},
+      {"q":"SI unit for mass vs  metric","a":"kilograms (kg) vs grams (g)","rating":"green"},
+      {"q":"SI tiempo vs metric","a":"seconds (s)","rating":"green"},
+      {"q":"SI temperature vs metric","a":"Kelvin (K) vs Celsius C","rating":"green"},
+      {"q":"C water freeze and boils","a":"freezes at 0C boils at 100C","rating":"green"},
+      {"q":"metric for volumen","a":"liter (L) or miniliter","rating":"green"},
+      {"q":"freezand boil water in F","a":"freezes at 32, boils 212F","rating":"green"},
+      {"q":"Caracteristicas Kelvin","a":"lowest is 0. No degree sign","rating":"green"},
+      {"q":"que es un measured number","a":"cualquier number resultado de usar un measuring device","rating":"green"},
+      {"q":"que es exact number","a":"counting items, no nned for device, tambien conversiones","rating":"red"},
+      {"q":"que son significant figures","a":"contat los NO zeros","rating":"red"},
+      {"q":"que son digitos not significants","a":"los zeros antes o despues del nondecimal","rating":"blue"},
+      {"q":"que es el volumen V","a":"amount of space a sbstance occupies (matter is substance)","rating":"none"},
+      {"q":"cuanto mL hay en un L","a":"1000 in 1 L","rating":"none"},
+      {"q":"cuantos centimeters are in a length of 1 inch","a":"2.54 cm = 1 in","rating":"none"},
+      {"q":"a cuanto cm equivale 1 metro","a":"100 cm = 1 m","rating":"none"},
+      {"q":"metro a inch","a":"1 m = 39.4 in","rating":"none"},
+      {"q":"metro a yards","a":"1m = 1.09yd","rating":"none"},
+      {"q":"dia a hora, hora a minuto, ninutoa  segundo","a":"1 dia = 24h, 1h = 60 minutos, 1 min = 60 seg","rating":"none"},
+      {"q":"cuando un zero no es signficante","a":"inicio decimal numer 0.075 or or placegolder in large non decimal 85000m","rating":"none"}
+    ],
+    "2.4 prefixes and equalities": [
+      {"q":"propiedades de la materia","a":"temperatura, densidad, masa,","rating":"none"},
+      {"q":"cambios fisicos vs quimicos","a":"quimicos crean otros","rating":"none"},
+      {"q":"papel de la energia","a":"promueve cambios","rating":"none"},
+      {"q":"que son los elementos (pure substances)","a":"buildin blogs matter, de lo que esta ompuesto lo vivo, son around 100 naturales, cuadritos tbala periodica","rating":"none"},
+      {"q":"elemntos de un humano","a":"oxigeno, carbon, hidrogeno, calcium, phosphorus","rating":"none"},
+      {"q":"elementos de una roca","a":"magnesium, iron, aluminium, silicon, oxygen","rating":"none"},
+      {"q":"que es periodic table","a":"organizacion elemenos nombre , numero atomico, id","rating":"none"},
+      {"q":"nomeclatura nombre elmentos","a":"capital letter y simle despues, universal simbols","rating":"none"},
+      {"q":"que es un atomo","a":"smalles pieces del elemento con todas las propeidades, meaning uncuttable,","rating":"none"},
+      {"q":"numeros tabla periodica","a":"atomic number (id) enteros top, atomic mass, average massmasive in comparison with H higrogen","rating":"none"},
+      {"q":"numeros despues y antes 92","a":"antes occuren naturalmente, despues lab hehcos","rating":"none"},
+      {"q":"numeros totales","a":"118,oganesson","rating":"none"},
+      {"q":"que son isotopos","a":"variantes del numero masa","rating":"none"},
+      {"q":"organizacion emtales y no metales","a":"metales (left),shiny, conductores, high melting point, muchos no metales right, (no conductores, dull, brittle, low melting) escalera metaloids","rating":"none"},
+      {"q":"que son periods","a":"horizontal rows, 7","rating":"none"},
+      {"q":"que son groups","a":"18columnas, alkali (como queso), alkaline earth metals, ... 17 halogens (sal, clor..), 18 noble gas (glow)","rating":"none"},
+      {"q":"que es pure sustancee","a":"1 type of particle, 1 type of atom","rating":"none"},
+      {"q":"que es iridium utilidad","a":"elemento traido a la tierra por meteoros, estudiar impactos meotoros","rating":"none"},
+      {"q":"que hace la hemoglobin","a":"trasnport oxigeno to tissues and CO2 to the lugns","rating":"none"},
+      {"q":"porque aspirina calma dolor de cabeza","a":"prostaglandins sustancia body injured, aspirina bloqua producicon (reduce inlamacion y dolor)","rating":"none"},
+      {"q":"metodo cientifico definicion","a":"proceso de observacion, gateher data and explain nature","rating":"none"},
+      {"q":"metodo cientifico pasos","a":"observacion (law if behaviors always true, pero no explica observacion) hypotesis (posible explicacion, be tested), experimento (relacion hipotesis y obsrvacion, aceptada, rechazada, modifcada , conclusiones(analisis res experiments","rating":"none"}
+    ]
+  },
+  "Anatomy": {
+    "Human anatomy and physiology": [],
+    "Unit 1 Fundamental principles of anatomy and physiology": [],
+    "1.1 Introduction to anatomy and physiology": [
+      {"q":"caracteristicas of living things","a":"Composition cellular, growth, metabolismo, excretar, responsibiness, movment, reproduction","rating":"none"},
+      {"q":"definicion de physiology, cytology, anatomy, histology and pathology","a":"anatomia: form human (subfiel macro and micro). Micro (cytology and histology)  body Physiology: function","rating":"none"},
+      {"q":"relationship between structure and function","a":"todos nivel de rognaizaiocn, hare loq ue me pdias","rating":"none"},
+      {"q":"levels o structural organization","a":"chemic (atoms and compounts), cellular, tissue, organ, system, organism","rating":"none"},
+      {"q":"explicar homosteasis y peligro de perderla","a":"homo capacidad del cuerpo de mantener internal stable enviroment, muerte o diseas","rating":"none"},
+      {"q":"core principlas homo","a":"1. Feedbacks 2.Structure and functions 3. Gradiants 4.cell comunication","rating":"none"},
+      {"q":"negative y positive feedback","a":"negativo: usher is getting hotter here (regular variable), positivo sube la temperatura","rating":"none"},
+      {"q":"definir energia y materia","a":"materia: mass and ocucpies space | energy:","rating":"none"},
+      {"q":"bohr model elementos human body","a":"Hydrogeno (10%) Oxigeno (65%), Carbon(18%) y Nitrogeno (3%)","rating":"none"},
+      {"q":"organizacion tabla periodica","a":"atomic nmber","rating":"none"}
+    ],
+    "1.1.1 Develop study skills": [
+      {"q":"study tips","a":"encuentra info del examen, lee antes de clase, skim book, preguntas pal capitulo","rating":"green"},
+      {"q":"online material","a":"MasterA&P (interacte tuorials, PhysioEx, las simulations, PAL (practice anatomy lab)","rating":"green"}
+    ],
+    "1.1.2 Overview of anatomy and physiology": [
+      {"q":"Caracterisicas organismos vivos","a":"1. Celular composition 2Metabolism 3.Growth  4. excretions 5. Responsibiness 6.Movement","rating":"green"},
+      {"q":"que es una celula","a":"smalles unit can carry out functions of life","rating":"green"},
+      {"q":"que significa celular compsition","a":"compeustos por celular","rating":"green"},
+      {"q":"singe-celled vs multicelluar","a":"bacterias vs humanos","rating":"green"},
+      {"q":"que son chemicals","a":"substancias unique molecular composition prducto o usadas por procesos quimicios","rating":"blue"},
+      {"q":"que es metabolism","a":"chemicl processes carryed by livingn organism","rating":"red"},
+      {"q":"2 tipos de metabolical process","a":"anabolical (building)nd catabolico","rating":"green"},
+      {"q":"function anabolism","a":"Building! small to big  chemicals Ej: Building muscle","rating":"green"},
+      {"q":"function catabolism","a":"Big into small chemicals (Ej: digestion)","rating":"green"},
+      {"q":"growth resultado de que","a":"mas anabolismo than catabolism.","rating":"green"},
+      {"q":"2 forms of growth","a":"increase: 11size individual cells, and|or 2.numvbr of cells","rating":"green"},
+      {"q":"que es excretion","a":"organism: get rft of the waste","rating":"green"},
+      {"q":"que es waste products y su toxicidad","a":"Quimicos resultados metabolic process, organismo no puede usarlos pa nada. Toxic if acumulated","rating":"green"},
+      {"q":"que es resposiveness or irritability","a":"organism answer to stimuli percived by senses","rating":"green"},
+      {"q":"que son stimuli","a":"cambios en el environment","rating":"green"},
+      {"q":"como percibir stimuli","a":"senses (smell, sight, touch, hearing, pain)","rating":"green"},
+      {"q":"movement que es","a":"movimiento celular","rating":"green"},
+      {"q":"pa que eproduccion","a":"1  Remplazar sick or old cells 2. Offspring (reproducir) similares celular","rating":"green"},
+      {"q":"que es structural level of organization","a":"level of Organizacion del body, progressively larger building blocks","rating":"green"},
+      {"q":"cuales son los niveles de organizacion estructural","a":"11. Chemimcal, 2.Celular 3.Tissue 4.Organs 5.Organ system 66 orgnism","rating":"green"},
+      {"q":"describe nivel chemical","a":"smallest leve, desde atomos  a moleculas  (atomos agrupados)","rating":"green"},
+      {"q":"nivel cellular","a":"moleculas juntas formal estrucutura celular","rating":"green"},
+      {"q":"nivel tissue","a":"similar cells agrupadas y el material outisde them (extracellular matrix)","rating":"green"},
+      {"q":"organ level","a":"tissues juntos, forman estrucutra: orgnas, recognizable shape para do specific function","rating":"green"},
+      {"q":"organ system","a":"agrupacion de organos (2 o mas) para unction en el cuerpo","rating":"green"},
+      {"q":"organism","a":"organ system ffunctionando juntos en el human body","rating":"green"},
+      {"q":"cuantos y cuales sistemas tiene el cuerpo humano","a":"11. Intergumentary, skeletar, muscular, nerveuos, endocrino, cardiovascular, lymphatic, respeiratory, digestive, urinary, rerpeductive","rating":"blue"},
+      {"q":"anatomia clasificacion / division por..","a":"11. Organos (system anatomy) 2. Regions (regional anatomy) Ej back or head and neck and 3. Surace anatomy ?","rating":"green"},
+      {"q":"subfiled anatomia","a":"1. Groos anatomy (puedo ver  coom organos y sistems) 2.Microscopic anatomy ( como histology study off tissues y cytology study off cells)","rating":"red"},
+      {"q":"subfieled physiology","a":"Segun organos E: Neurophysiology (brain and nervers), cardiovascular (heart and blood vessels)","rating":"blue"},
+      {"q":"funcion integumentary","a":"proteger body del ambiente, producir vitamina D, retener agua, regular temperatura","rating":"blue"},
+      {"q":"parts intergumentary","a":"nails, skin, hair","rating":"green"},
+      {"q":"skeletar ffunction","a":"support body, proteger organos internos, leverage ( movement, producir blood cells, store calcium","rating":"blue"},
+      {"q":"components skeletar","a":"bones, joints","rating":"green"},
+      {"q":"muscular function","a":"movement , controlar aperturas cuerpo (body openings), generate heat","rating":"blue"},
+      {"q":"partes muscular","a":"skeletal muscles","rating":"green"},
+      {"q":"funciones sistema nervioso","a":"regula body functions, funicones mentales,sensactions, movement, automatic answers por impulsos nerviosos","rating":"blue"},
+      {"q":"partes nervous system","a":"brain, spinal cord, nves","rating":"green"},
+      {"q":"endocrine system function","a":"regula muscles, glands, other tissues secretando hormonas (quimicos)","rating":"blue"},
+      {"q":"partes endocrine","a":"testiculos u ovarios, glandula pinea, hypothalamus, pituitary, thyroid, thymus, adrenal, pancreas","rating":"blue"},
+      {"q":"cardiovascular function","a":"pumps and delivers oxigeno to lungs and tissue s(poor vs rich oxigen), remove wasted tissues, trasnport cells, nutrientes, otras substancias","rating":"blue"},
+      {"q":"parts cardiovascular","a":"hearth, blood vessels","rating":"green"},
+      {"q":"lymphatic system function","a":"Returns fluids excess tissues to cardiovascular  , provide inmmunity (fuk diseases)","rating":"green"},
+      {"q":"respiraory function","a":"oxigeno a blood, removes carbon diaxide, mantiene acid-base balance","rating":"blue"},
+      {"q":"parts respiratory","a":"lungs, trachea, larynx, pharynx, nasal cavity","rating":"blue"},
+      {"q":"function digestive","a":"digest food, absorbs nutrients into blood, remove foods waste, mantains fluid, electrolyte and acid-base balance","rating":"blue"},
+      {"q":"urinary sistem function","a":"removes metabolic waste from blood, maintains fluids, electrolyte, and acid-base balance, stimulate blodd cell production","rating":"red"},
+      {"q":"parts urunary","a":"kidneys, ureters, urinary bladder, urethra","rating":"red"},
+      {"q":"reproductive male function","a":"produce and trasnports sperm, secretes hormons, sexual function","rating":"red"},
+      {"q":"reproductive female","a":"produces trasnport oocytes (eggs), site of fetal development, nourshment, childbirth, lactation, secreta hormonas, sexual funcitons","rating":"red"}
+    ],
+    "1.1.3 Language of anatomy and physiology": [
+      {"q":"describe anatomical position","a":"body standing, head and palms facing forward","rating":"green"},
+      {"q":"cuantos planos vs direcciones vs regiones, explcar diferencia","a":"5 direcciones (con su opuesto, limbos otro nombre) y 2 regiones(appendicular son limbs)","rating":"red"},
+      {"q":"que es un plane, cuales son","a":"cortes imaginarios a diferentes aprtes del cuerpo (sagital |, transversal - , frontal (coronal) anterior y posterior)","rating":"red"},
+      {"q":"que son directions, cuales son","a":"relative location of body parts (anteori/posterior, superior/inferior, distal/ proximal  (limbs super y upper), medial/lateral/ supervisial/deep,","rating":"red"},
+      {"q":"que son regions, cuales son","a":"division del cuerpo. Appendicular  y axial","rating":"red"},
+      {"q":"cuales son los directional termimology","a":"posiciones relativsa del cuerpo (anterior/posterior, superior/inferior, proximal/distal), vs plane (3)","rating":"red"},
+      {"q":"anteorior/posterior","a":"(ventral/dorsal)front and back Ej: Palm are anteorior side of the nand, esophagus antoeior to spinal cord","rating":"green"},
+      {"q":"superior/inferior","a":"arriba (cranial) a la cabeza, abajo (caudal) to the tail","rating":"green"},
+      {"q":"proximal / distal","a":"Limbs!!Proxima (superior, trucnk, legs), distal (inferior, legs)","rating":"green"},
+      {"q":"lateral / medial","a":"lateral:far torso or outside / medial (close or inner)","rating":"green"},
+      {"q":"que son los planos, cuantos hay","a":"3, divisones del cuerpo pa' estudiar estructuras internas","rating":"green"},
+      {"q":"sagital plane","a":"divide derecha e izquierda del cuerpo","rating":"green"},
+      {"q":"variaciones de sagital","a":"midsagittal o median (iguales), parasagittal (uniquals right left)","rating":"blue"},
+      {"q":"trasnversal / cross plane / horizontal plane","a":"division superior e inferior","rating":"green"},
+      {"q":"frontal / coronal plane","a":"divide entre anteorior posterior","rating":"green"},
+      {"q":"regiones del cuerpo","a":"axial (head, nex, trunk ) y appendicular (all limps)","rating":"green"}
+    ],
+    "1.1.4 Organization of human body": [
+      {"q":"cavidades del cuerpo","a":"posterior y anterior","rating":"red"},
+      {"q":"cavities region del cuerpo","a":"axial","rating":"red"},
+      {"q":"utilidad y definicion cavity","a":"espacio in body to protect organs, allow movement and expand as necessary","rating":"red"},
+      {"q":"cavidades del posterior","a":"cranial y vertebral(spinal)","rating":"green"},
+      {"q":"cavidaes inferior","a":"thoracic y abdominopelvic","rating":"green"},
+      {"q":"que es CSF","a":"cerebrospinal fluid , bathres (bana) spinal cord and brain (allows to buoyant within skull) flotar","rating":"green"},
+      {"q":"CSF location","a":"cavity posterior","rating":"green"},
+      {"q":"cavidades anterior","a":"thoracic, right and left pleural cavity(lungs) perical cavity( perico corazon), abdominal, pelvic (juntos abdominopelvic), y mediastinum","rating":"red"},
+      {"q":"musculo que divide cavidades en antorior","a":"diaphragm, funcion respiratoria divvide thoraci cavity y abdominopelvic","rating":"green"},
+      {"q":"suffix for adjectives","a":"-al -ic Ej: brachial region, crural region, thoraci region","rating":"green"},
+      {"q":"Describe locacion cirugia de garganta","a":"region E cervical), direccional (anterior, superior throacic region), depht to the skin and muscle, superficial larynx","rating":"green"},
+      {"q":"describe wound pellet gun (pistola) en pierna","a":"Region (crural), direcional (proximal distan porque limbs) ,","rating":"blue"},
+      {"q":"region del torso ( cuello, chess, spinal column, abdomen ,sacrum,  pelvis, culo, pito o groin)","a":"cervical, thoracic, verterbral, abdominal, sacral, pelvic, glutear, inginal","rating":"green"},
+      {"q":"mas nombres trunk (lower back, palm, pubis, sternum,","a":"lumbar, palmar, pubic, sternal","rating":"blue"},
+      {"q":"regiones cara (forehead, eye, nose, mejilla (cheek), chin, mouth, ears","a":"frontal, ocular, nasal, buccal, mental, oral, otic","rating":"blue"},
+      {"q":"regiones cabeza (skull, head, back of the head)","a":"cranial, cephalic, occipital","rating":"blue"},
+      {"q":"region upper limb (point of the shoulders, armpit, forearm, arm, wrist)","a":"acromial, axillary, antebranchial,branchial, carpal","rating":"blue"},
+      {"q":"region upper limb (anteorior surface elbow, fingers , thumb, metacarpals (bones of hand","a":"antecubital,digital, manual, pollex, metacarpal,","rating":"red"},
+      {"q":"region lower limb (hip, thigh, anterior surface of the leg and  knee, ankle, foot","a":"coxal, femoral, crural (leg), patellar (knee), tarsal, pedal","rating":"red"},
+      {"q":"region lower limb (metatarsals (bones f foot), sole of the foot, posterior leg / knee), great toe","a":"metatarsal, plantar, sural, popliteal, hallux","rating":"red"},
+      {"q":"2 cavidades princiiaples del anteorior","a":"thoracic and abdominopelvic divididas por el diaphragm","rating":"green"},
+      {"q":"que es la serous membranes","a":"thin sheets of tissue, que contien roganos en la cavidad anteorior","rating":"green"},
+      {"q":"que layers la componen","a":"visceral (close to organs) and parietal","rating":"red"},
+      {"q":"3 main serous membrances in the body","a":"pleural membrane, pericardial membrane, perotoneal membrane","rating":"red"},
+      {"q":"locacion pleural mmebrane","a":"aroun lungs (parietal pleura, and visceral pleura, foring peural cambities","rating":"blue"},
+      {"q":"que es serous fluid","a":"thin layer of fuild between visceral (cerca al organo) and parietal layers of the serous membrane","rating":"red"},
+      {"q":"funcion serous fluid","a":"lubricate organs in the cavity to prevent friction as an organ moves agains  adjjacent tructures","rating":"red"},
+      {"q":"cavities inside thoracic cavity","a":"11.pleural cavities (left right surrending each lung) yes seruos membrane, 2.mediastinum (pal ocrazon, blood vesels, trachea, esophagus) no serous membrane. 3.pericardial (corazon) dentro del mediastineum","rating":"red"},
+      {"q":"subdivisiones del abdominopelvic cabity","a":"abdominal y pelvic","rating":"green"},
+      {"q":"desde donde hasta va el abdominal cavity","a":"diaphragm to bony pelvis","rating":"green"},
+      {"q":"dede hasta el pelvic","a":"bony pelivs","rating":"green"},
+      {"q":"sistemas del abdominal cavity","a":"systemea digesteivo, lymphatic and urinary","rating":"blue"},
+      {"q":"que es  aperonotenal cavity","a":"subcavidad dentor de la abdominal , con serous membrane, que continee organos ded los sitemas anteoriores","rating":"red"},
+      {"q":"2 formas de dividir region abdominopelvic","a":"4 quadrants or 9 regions","rating":"red"},
+      {"q":"cuales son los four abodminolpeivc quadrants","a":"belly button trsanversal and midsagital cut, Right upper , left uppper, left lower, right lower quadrant (RUQ, LUQ, RLQ, LLQ)","rating":"blue"},
+      {"q":"cuale son las 4 abdomiinopelvic regions","a":"left hypechondriac, left lumbar, left illiac (middle = epigastric, umbilical, hypogastric), right (hypocondriac, right lumbar, right illiac )","rating":"red"},
+      {"q":"porque se llaman hypochondriac regions","a":"hypo=below, chondro = cartilago, localizadas debajo del cartilago de rib","rating":"blue"},
+      {"q":"why lumbar","a":"aprx same regionn than lumbar vertebrae","rating":"green"},
+      {"q":"why umbilical","a":"conatins umbilicus","rating":"green"},
+      {"q":"other name for iliac","a":"or ingnial region","rating":"red"},
+      {"q":"hypogastric why","a":"between iliac regions, infrer of the stomach","rating":"red"},
+      {"q":"que es medicla imagining","a":"uso de readaicion to see internal body's structures","rating":"blue"},
+      {"q":"ejemplos medical imagining","a":"x-ray, computed tomography scan, magnetic resonance image","rating":"blue"},
+      {"q":"como funciona x-ray","a":"utiliza ionizing radiation","rating":"blue"},
+      {"q":"como funciona CT (omputed tomopgraphy)","a":"ionizing radiation to gather data, data goes into computer for 3D image","rating":"blue"},
+      {"q":"que es magniteci resonance iamge (MRI)","a":"body in magnetic field, data to pc for 3D image,","rating":"none"},
+      {"q":"que es homostasis","a":"habildiaid del cuepro para mantener stable internal environment","rating":"green"},
+      {"q":"que es homeostatic inmabalnce","a":"condiciones disturb homeostatis, creates diseases or death","rating":"green"},
+      {"q":"que son variables","a":"coordinated proceses in the internal body's environment Ej emratura, chemical composition","rating":"red"},
+      {"q":"que son reglated variables","a":"variables controladas para no permitir el homeostatic imbalance, keep them normal values","rating":"green"},
+      {"q":"cuales son los 4 principios (core principals ) of A&P","a":"1.feedback loops, 2. reletanship structure and function 3. Gradiant 4.Cell-cell communication","rating":"blue"},
+      {"q":"que son feedback loops","a":"cambios en una variable regulada que afecta esa misma variable, leads to aoutput","rating":"blue"},
+      {"q":"tipos de feedback","a":"negativo (oposing initial change reducing ooutput) or positive(reinforcing initial change and increasing output)","rating":"green"},
+      {"q":"que es feedback negativo o mechanism","a":"cambio en una varable regulada porque tiene un  valor fuera de su rango, para no dejarl cambiar de valores mas alla de lo normal aumentando o decreciendo cambios en esa misma vavriable  . Moves varibable in possite directionEj: FIebre, sudar","rating":"blue"},
+      {"q":"que es set point","a":"normal value de la varibale Ej: tempratrua normal 37C, blood pressure 110/70","rating":"green"},
+      {"q":"que es normal range","a":"range for the set point in a regulated values, que pueden varianr entre individuals,","rating":"green"},
+      {"q":"que es stimulus","a":"informacion recolectada por un receptor or sensor de  celula de que la variable no esta en range","rating":"none"},
+      {"q":"que es contorl center","a":"celulas  en el cerebro o glandulas, que determina si uan variable esta fuera ed rango, recibe stimulus por el receptor, sualmente por celulas del nervioso o endocrino y envia signals or EFFECTORS a celulas y orgnos","rating":"none"},
+      {"q":"que es el effectors","a":"respuesta del control center a organos y celulas ,que causa physiologicla esponses pa volver variable normal","rating":"none"},
+      {"q":"como detener feedback negativo","a":"cuando la variable retorna a la normalidad, control center stops stimulating the effectors","rating":"none"},
+      {"q":"ejemplo negative feedback loop cold, temperature, blood glucose, blood pressure","a":"sali sin chaqueta, temperatura drops, stimulus detectado por receptor in skin cells, send stimulus to contorl center in brain, donde se determina is oo far from normal range activando nerve cells to send signals to skeletar muscle cells (effectors) pa shivering  pa produce heat","rating":"none"},
+      {"q":"que es positive feedback loop","a":"effectos activity increases in response to a stimulus, reinforcin initnial stimulus","rating":"none"},
+      {"q":"ejemplo positive","a":"blood clotting, childbirth, una casa no tiene ac peor heater sigue calenandola mas y mas, compounding cada vez mas","rating":"none"},
+      {"q":"pa que sirve positive feedback","a":"reaccion dentor del negative ffedback, aumentar algo pa disminuir ej: bloquear salida de sangre creando blood clot","rating":"none"},
+      {"q":"otro nombre para principle of complementarity of structure and funcion","a":"form follows funcion","rating":"none"},
+      {"q":"en que consiste form follows function","a":"the form of a structure is the one that best suist the function","rating":"none"},
+      {"q":"para que niveles de organizacion aplicaa","a":"todos, desde organos , tissues...","rating":"none"},
+      {"q":"ejemplo form follows funtion","a":"blood vessesl are hollow, hard noes to support, lung tissue thin to pass oxigen and carbon dioxide to dont sofocate cells","rating":"none"},
+      {"q":"pueden ser todas las varibales controladas","a":"nop, solo si cells has receptors to detec changes in a set point,","rating":"none"},
+      {"q":"que es gradient","a":"something is in one area, which is connected to another area","rating":"none"},
+      {"q":"ejemplos","a":"temperature gradient mas cerquital heater,  aromatizante , mejor olor cerca a el, concentration gradient  pill en agua pa disolverla mayor rpesion around pill  than center, pressurre gradiant en una jeringa pa empujar contenido","rating":"none"},
+      {"q":"como se comunican","a":"electrical signals or chemical messengers, donde 1 cell triggers repsonde form another cell , usluamente neighboring cell electrica y quimica si lejitos por viajr en sangre","rating":"none"},
+      {"q":"donde suetla el mensaje a la celula","a":"p mechanical ,comunica o cell o suelta chemical messenger in space surrending another cell","rating":"none"}
+    ],
+    "CHAPTER 2: CHEMISTY OF LIFE (UNIDAD 1)": [],
+    "2.1 Atoms and elements": [
+      {"q":"que es la materia","a":"tiene mass y occupies space","rating":"green"},
+      {"q":"que es chemistry (quimica)","a":"study of matters and its interactions","rating":"green"},
+      {"q":"que es un atomo","a":"smallest unit of matter that stills retains its original properties","rating":"green"},
+      {"q":"que son subatomic particles","a":"particulas que componene el atomo","rating":"green"},
+      {"q":"tipos de subatomic particles","a":"protons, neurons, electrons","rating":"green"},
+      {"q":"que es un proton","a":"subatomic particle con positive charge que vive en nucleus","rating":"none"},
+      {"q":"un neutron","a":"no chnaged live in nucleus, larger in size than proton","rating":"none"},
+      {"q":"un electron","a":"negativos, viven en ekectron shell","rating":"none"},
+      {"q":"realcion proton y electrones","a":"equal numero per atomns, so atomos son neutrales","rating":"none"},
+      {"q":"que es un elemento","a":"substncia cannot be broken down into simple substances by checmical means","rating":"green"},
+      {"q":"que es un atoimc number","a":"numero de protones","rating":"none"},
+      {"q":"cuntos lemeentos occur naturally","a":"92.0","rating":"none"},
+      {"q":"coom se rrooganizan en la tabla persiodica","a":"por increasing atomic numeber (cantidad protones) con metales izquierda y no a la derecha","rating":"none"},
+      {"q":"elementos in human body y porcentajes","a":"CHON (Carbon (18%), Oxigen (65%), Hidgreno(10%), N (3%)","rating":"none"},
+      {"q":"mienrales human body (3%","a":"Na(sodium),Ca (calcium), P (phosphorus), Suffur (S) Mg (magnesium), Cl (clonirine), K(potasium),","rating":"none"},
+      {"q":"trace elements (0.01%)","a":"Fe (iron), Cu (copper), I(iodine), Zn (zinc)","rating":"none"},
+      {"q":"que son metales","a":"CONDUCEN electricidad shinny guy subastance , elementos left periodic table","rating":"none"},
+      {"q":"e son no metals","a":"NO CONDUCTOres, gases o soludos","rating":"none"},
+      {"q":"que metal es difeernte y why (sabu mafu)","a":"hidrogreno, no se cree metal,actua no metal y viene en gas, solo centro jupiter puede tener esa temperatura y pression para ser metalico","rating":"none"},
+      {"q":"que es un isotopo","a":"atomos con mismoatomic number (protones) pero difernte mass number (neutrones + protones ) perdio o gano neutroene","rating":"none"},
+      {"q":"que es mass number","a":"number o neutros mas protones","rating":"none"},
+      {"q":"como escribir elelemto co isopos","a":"131/53I o iodine 131","rating":"none"},
+      {"q":"que es rdiation y radoactive deay","a":"liberacion de eenrgia (rdiacion), liberada se llama (radoactive decay)","rating":"none"},
+      {"q":"particularidades isotope pa radiacion","a":"isopos high energ (hability to do work) la liberan pa regularse","rating":"none"},
+      {"q":"qque son radiosotopes","a":"isotopos que se peen , que liberan energia por radiacion","rating":"none"},
+      {"q":"pa qe sirve radiositopos","a":"medicina muclear","rating":"none"}
+    ]
+  }
+};
+
+function preloadIfEmpty() {
+  // Only run if localStorage has no data yet
+  if (localStorage.getItem(STORAGE_KEY)) return;
+
+  const data = { topics: [] };
+
+  for (const [topicName, subsections] of Object.entries(PRELOADED_DATA)) {
+    const topic = { id: uid(), name: topicName, cards: [] };
+    for (const [subsecName, cards] of Object.entries(subsections)) {
+      for (const card of cards) {
+        topic.cards.push({
+          id: uid(),
+          question: card.q,
+          answer: card.a,
+          rating: (card.rating === 'none' || !card.rating) ? null : card.rating,
+          subsection: subsecName
+        });
+      }
+    }
+    data.topics.push(topic);
+  }
+
+  saveData(data);
+}
+
+
+// ── Utilities ───────────────────────────────────────────────
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function matchesRating(card, rating) {
+  if (rating === 'all') return true;
+  if (rating === 'unrated') return !card.rating;
+  return card.rating === rating;
+}
+
+
+// ── State ───────────────────────────────────────────────────
+const S = {
+  topicId: null,
+  filterTopics: [],      // [] = all topics (home screen filter)
+  filterRating: 'all',   // home screen rating filter
+  subsecRating: 'all',   // subsection screen rating filter
+  deck: [],
+  deckIdx: 0,
+  revealed: false,
+  userAns: '',
+};
+
+
+// ── Routing ─────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (name === 'home')        renderHome();
+  if (name === 'subsections') renderSubsections();
+  if (name === 'topic')       renderTopic();
+  window.scrollTo(0, 0);
+}
+
+function goAddTopic() {
+  document.getElementById('new-topic-input').value = '';
+  showScreen('add-topic');
+  setTimeout(() => document.getElementById('new-topic-input').focus(), 80);
+}
+
+function goAddCard() {
+  document.getElementById('new-card-q').value = '';
+  document.getElementById('new-card-a').value = '';
+  showScreen('add-card');
+  setTimeout(() => document.getElementById('new-card-q').focus(), 80);
+}
+
+function goToTopicDetail() {
+  showScreen('topic');
+}
+
+
+// ── Home Screen ──────────────────────────────────────────────
+function renderHome() {
+  const data = loadData();
+
+  // Topic filter chips
+  const chipRow = document.getElementById('filter-topic-chips');
+  chipRow.innerHTML = '';
+  addChip(chipRow, 'All Topics', 'all', S.filterTopics.length === 0, toggleTopicChip);
+  data.topics.forEach(t =>
+    addChip(chipRow, t.name, t.id, S.filterTopics.includes(t.id), toggleTopicChip)
+  );
+
+  // Sync rating chips
+  document.querySelectorAll('[data-rating]').forEach(el =>
+    el.classList.toggle('active', el.dataset.rating === S.filterRating)
+  );
+
+  // Topic list
+  const listEl = document.getElementById('topic-list');
+  if (!data.topics.length) {
+    listEl.innerHTML = '<div class="empty"><div class="empty-icon">&#128218;</div>No topics yet. Create one below.</div>';
+    return;
+  }
+  listEl.innerHTML = '';
+  data.topics.forEach(topic => {
+    const g = topic.cards.filter(c => c.rating === 'green').length;
+    const b = topic.cards.filter(c => c.rating === 'blue').length;
+    const r = topic.cards.filter(c => c.rating === 'red').length;
+    const u = topic.cards.filter(c => !c.rating).length;
+    const badges = [
+      g ? `<span class="dot-badge"><span class="dot dot-green"></span>${g}</span>` : '',
+      b ? `<span class="dot-badge"><span class="dot dot-blue"></span>${b}</span>`  : '',
+      r ? `<span class="dot-badge"><span class="dot dot-red"></span>${r}</span>`   : '',
+      u ? `<span class="dot-badge"><span class="dot dot-none"></span>${u}</span>`  : '',
+    ].join('');
+    const el = document.createElement('div');
+    el.className = 'topic-item';
+    el.innerHTML = `
+      <div>
+        <div class="topic-name">${esc(topic.name)}</div>
+        <div class="topic-meta">
+          <span>${topic.cards.length} card${topic.cards.length !== 1 ? 's' : ''}</span>
+          ${badges}
+        </div>
+      </div>
+      <div class="topic-arrow">&#8250;</div>`;
+    el.addEventListener('click', () => {
+      S.topicId = topic.id;
+      S.subsecRating = 'all';   // reset subsection filter on each topic open
+      showScreen('subsections');
+    });
+    listEl.appendChild(el);
+  });
+}
+
+function addChip(parent, label, val, active, handler) {
+  const btn = document.createElement('button');
+  btn.className = 'chip' + (active ? ' active' : '');
+  btn.dataset.val = val;
+  btn.textContent = label;
+  btn.addEventListener('click', () => handler(btn));
+  parent.appendChild(btn);
+}
+
+function toggleTopicChip(chip) {
+  const val = chip.dataset.val;
+  if (val === 'all') {
+    S.filterTopics = [];
+  } else {
+    const i = S.filterTopics.indexOf(val);
+    i === -1 ? S.filterTopics.push(val) : S.filterTopics.splice(i, 1);
+  }
+  renderHome();
+}
+
+function setRatingFilter(chip) {
+  S.filterRating = chip.dataset.rating;
+  renderHome();
+}
+
+
+// ── Subsection Screen ────────────────────────────────────────
+function renderSubsections() {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === S.topicId);
+  if (!topic) { showScreen('home'); return; }
+
+  document.getElementById('subsec-topic-title').textContent = topic.name;
+
+  // Sync rating chips on subsection screen
+  document.querySelectorAll('[data-srating]').forEach(el =>
+    el.classList.toggle('active', el.dataset.srating === S.subsecRating)
+  );
+
+  // Update Study All button label
+  const filteredAll = topic.cards.filter(c => matchesRating(c, S.subsecRating)).length;
+  const studyAllBtn = document.getElementById('study-all-btn');
+  studyAllBtn.textContent = S.subsecRating === 'all'
+    ? `Study All  (${topic.cards.length} cards)`
+    : `Study All  (${filteredAll} of ${topic.cards.length} cards)`;
+
+  const listEl = document.getElementById('subsection-list');
+  listEl.innerHTML = '';
+
+  const subsecNames = getSubsections(topic);
+  if (!subsecNames.length) {
+    listEl.innerHTML = '<div class="empty"><div class="empty-icon">&#127183;</div>No subsections found.</div>';
+    return;
+  }
+
+  subsecNames.forEach(name => {
+    const cards = topic.cards.filter(c => (c.subsection || '(No subsection)') === name);
+    const total = cards.length;
+    const g = cards.filter(c => c.rating === 'green').length;
+    const b = cards.filter(c => c.rating === 'blue').length;
+    const r = cards.filter(c => c.rating === 'red').length;
+    const u = cards.filter(c => !c.rating).length;
+    const filtered = cards.filter(c => matchesRating(c, S.subsecRating)).length;
+
+    // Bar widths (as % of total)
+    const gW = total ? Math.round(g / total * 100) : 0;
+    const bW = total ? Math.round(b / total * 100) : 0;
+    const rW = total ? Math.round(r / total * 100) : 0;
+    const uW = 100 - gW - bW - rW;
+
+    const countLabel = S.subsecRating === 'all'
+      ? `${total} card${total !== 1 ? 's' : ''}`
+      : `${filtered} of ${total} card${total !== 1 ? 's' : ''}`;
+
+    const el = document.createElement('div');
+    el.className = 'subsec-item';
+    el.innerHTML = `
+      <div class="subsec-row">
+        <div class="subsec-name">${esc(name)}</div>
+        <div class="subsec-count">${countLabel}</div>
+      </div>
+      <div class="rating-bar">
+        ${gW ? `<div class="rbar-seg" style="width:${gW}%;background:var(--green)"></div>` : ''}
+        ${bW ? `<div class="rbar-seg" style="width:${bW}%;background:var(--blue)"></div>`  : ''}
+        ${rW ? `<div class="rbar-seg" style="width:${rW}%;background:var(--red)"></div>`   : ''}
+        ${uW ? `<div class="rbar-seg" style="width:${uW}%;background:var(--border)"></div>` : ''}
+      </div>`;
+    el.addEventListener('click', () => studySubsection(name));
+    listEl.appendChild(el);
+  });
+}
+
+function getSubsections(topic) {
+  const seen = new Set();
+  const result = [];
+  for (const card of topic.cards) {
+    const s = card.subsection || '(No subsection)';
+    if (!seen.has(s)) { seen.add(s); result.push(s); }
+  }
+  return result;
+}
+
+function setSubsecRating(chip) {
+  S.subsecRating = chip.dataset.srating;
+  renderSubsections();
+}
+
+function studySubsection(subsecName) {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === S.topicId);
+  if (!topic) return;
+
+  const cards = topic.cards
+    .filter(c => (c.subsection || '(No subsection)') === subsecName)
+    .filter(c => matchesRating(c, S.subsecRating));
+
+  if (!cards.length) { alert('No cards match the selected filter in this subsection.'); return; }
+  launchStudy(shuffle(cards.map(c => ({ ...c, topicId: topic.id }))));
+}
+
+function studyAllSubsections() {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === S.topicId);
+  if (!topic || !topic.cards.length) { alert('No cards in this topic.'); return; }
+
+  const cards = topic.cards.filter(c => matchesRating(c, S.subsecRating));
+  if (!cards.length) { alert('No cards match the selected filter.'); return; }
+  launchStudy(shuffle(cards.map(c => ({ ...c, topicId: topic.id }))));
+}
+
+
+// ── Topic Detail ─────────────────────────────────────────────
+function renderTopic() {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === S.topicId);
+  if (!topic) { showScreen('home'); return; }
+
+  document.getElementById('topic-screen-title').textContent = topic.name;
+  document.getElementById('topic-card-count-label').textContent =
+    `${topic.cards.length} card${topic.cards.length !== 1 ? 's' : ''}`;
+
+  const listEl = document.getElementById('topic-card-list');
+  if (!topic.cards.length) {
+    listEl.innerHTML = '<div class="empty"><div class="empty-icon">&#127183;</div>No cards yet. Add one above.</div>';
+    return;
+  }
+  listEl.innerHTML = '';
+  topic.cards.forEach(card => {
+    const dc = card.rating ? `dot-${card.rating}` : 'dot-none';
+    const el = document.createElement('div');
+    el.className = 'card-list-item';
+    el.dataset.cardId = card.id;
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+        <div class="card-list-q"><span class="dot ${dc}"></span>${esc(card.question)}</div>
+        <button class="edit-btn" onclick="startEditCard('${topic.id}','${card.id}')">Edit</button>
+      </div>
+      <div class="card-list-a">${esc(card.answer)}</div>`;
+    listEl.appendChild(el);
+  });
+}
+
+function startEditCard(topicId, cardId) {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === topicId);
+  if (!topic) return;
+  const card = topic.cards.find(c => c.id === cardId);
+  if (!card) return;
+  const el = document.querySelector(`[data-card-id="${cardId}"]`);
+  if (!el) return;
+  el.innerHTML = `
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Question</label>
+      <textarea id="eq-${cardId}" style="min-height:80px">${esc(card.question)}</textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Answer</label>
+      <textarea id="ea-${cardId}" style="min-height:80px">${esc(card.answer)}</textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-primary" style="padding:12px 0" onclick="saveEditCard('${topicId}','${cardId}')">Save</button>
+      <button class="btn btn-secondary" style="padding:12px 0" onclick="renderTopic()">Cancel</button>
+    </div>`;
+  document.getElementById(`eq-${cardId}`)?.focus();
+}
+
+function saveEditCard(topicId, cardId) {
+  const q = document.getElementById(`eq-${cardId}`)?.value.trim();
+  const a = document.getElementById(`ea-${cardId}`)?.value.trim();
+  if (!q) { alert('Question cannot be empty.'); return; }
+  if (!a) { alert('Answer cannot be empty.'); return; }
+  storageUpdateCard(topicId, cardId, q, a);
+  renderTopic();
+}
+
+function startTopicStudy() {
+  const data = loadData();
+  const topic = data.topics.find(t => t.id === S.topicId);
+  if (!topic || !topic.cards.length) { alert('No cards in this topic yet.'); return; }
+  launchStudy(shuffle(topic.cards.map(c => ({ ...c, topicId: topic.id }))));
+}
+
+
+// ── Create Topic ────────────────────────────────────────────
+function createTopic() {
+  const name = document.getElementById('new-topic-input').value.trim();
+  if (!name) { alert('Please enter a topic name.'); return; }
+  const topic = storageSaveTopic(name);
+  S.topicId = topic.id;
+  S.subsecRating = 'all';
+  showScreen('subsections');
+}
+
+
+// ── Create Card ─────────────────────────────────────────────
+function createCard() {
+  const q = document.getElementById('new-card-q').value.trim();
+  const a = document.getElementById('new-card-a').value.trim();
+  if (!q) { alert('Please enter a question.'); return; }
+  if (!a) { alert('Please enter an answer.'); return; }
+  storageSaveCard(S.topicId, q, a);
+  showScreen('topic');
+}
+
+
+// ── Filtered Study (home screen) ─────────────────────────────
+function studyFiltered() {
+  const data = loadData();
+  const topics = S.filterTopics.length
+    ? data.topics.filter(t => S.filterTopics.includes(t.id))
+    : data.topics;
+
+  const cards = [];
+  topics.forEach(t =>
+    t.cards.forEach(c => {
+      if (matchesRating(c, S.filterRating)) cards.push({ ...c, topicId: t.id });
+    })
+  );
+
+  if (!cards.length) { alert('No cards match the selected filters.'); return; }
+  launchStudy(shuffle(cards));
+}
+
+
+// ── Study Session ────────────────────────────────────────────
+function launchStudy(cards) {
+  S.deck = cards;
+  S.deckIdx = 0;
+  S.revealed = false;
+  S.userAns = '';
+  showScreen('study');
+  renderStudyCard();
+}
+
+function renderStudyCard() {
+  const el = document.getElementById('study-body');
+  if (S.deckIdx >= S.deck.length) {
+    el.innerHTML = `
+      <div class="done-wrap">
+        <div class="done-icon">&#127881;</div>
+        <div class="done-title">Session Complete!</div>
+        <div class="done-sub">You reviewed ${S.deck.length} card${S.deck.length !== 1 ? 's' : ''}.</div>
+        <button class="btn btn-primary" onclick="exitStudy()">Back to Home</button>
+        <div class="gap-lg"></div>
+        <button class="btn btn-secondary" onclick="restartStudy()">Study Again</button>
+      </div>`;
+    return;
+  }
+
+  const card = S.deck[S.deckIdx];
+  const pct  = Math.round((S.deckIdx / S.deck.length) * 100);
+  const prog = `
+    <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="card-progress">Card ${S.deckIdx + 1} of ${S.deck.length}</div>`;
+
+  if (!S.revealed) {
+    el.innerHTML = `
+      ${prog}
+      <div class="card-box">
+        <div class="card-question">${esc(card.question)}</div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Your Answer</label>
+          <textarea id="user-ans" placeholder="Type your answer..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="revealAnswer()">Reveal Answer</button>
+      </div>`;
+    setTimeout(() => document.getElementById('user-ans')?.focus(), 80);
+  } else {
+    el.innerHTML = `
+      ${prog}
+      <div class="card-box">
+        <div class="card-question">${esc(card.question)}</div>
+        ${S.userAns ? `
+          <div class="reveal-block">
+            <div class="reveal-label">Your Answer</div>
+            <div class="reveal-text user-ans-text">${esc(S.userAns)}</div>
+          </div>` : ''}
+        <div class="reveal-block">
+          <div class="reveal-label">Correct Answer</div>
+          <div class="reveal-text">${esc(card.answer)}</div>
+        </div>
+      </div>
+      <div class="rating-hint">How did you do?</div>
+      <div class="rating-row">
+        <button class="btn btn-green" onclick="rateCard('green')">Got it</button>
+        <button class="btn btn-blue"  onclick="rateCard('blue')">Practice</button>
+        <button class="btn btn-red"   onclick="rateCard('red')">Forgot</button>
+      </div>`;
+  }
+}
+
+function revealAnswer() {
+  S.userAns  = document.getElementById('user-ans')?.value || '';
+  S.revealed = true;
+  renderStudyCard();
+}
+
+function rateCard(rating) {
+  const card = S.deck[S.deckIdx];
+  storageSetRating(card.topicId, card.id, rating);
+  S.deckIdx++;
+  S.revealed = false;
+  S.userAns  = '';
+  renderStudyCard();
+}
+
+function exitStudy()    { showScreen('home'); }
+function restartStudy() {
+  S.deckIdx  = 0;
+  S.revealed = false;
+  S.userAns  = '';
+  S.deck     = shuffle(S.deck);
+  renderStudyCard();
+}
+
+
+// ── Init ─────────────────────────────────────────────────────
+preloadIfEmpty();
+renderHome();
+</script>
+</body>
+</html>
