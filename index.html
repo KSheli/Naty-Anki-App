@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Flashcards</title>
+  <title>Naty's Study App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:       #111113;
-      --surface:  #1c1c1f;
-      --surface2: #28282c;
-      --border:   #333337;
-      --text:     #f0f0f2;
-      --muted:    #8e8e96;
-      --accent:   #4f9eff;
+      --bg:       #0f0f12;
+      --surface:  #18181c;
+      --surface2: #25252a;
+      --border:   #36363d;
+      --text:     #f2f2f5;
+      --muted:    #98989f;
+      --accent:   #7c6af7;
       --green:    #3fb950;
       --blue:     #388bfd;
       --red:      #f85149;
@@ -34,7 +36,7 @@
     }
 
     /* Screens */
-    .screen { display: none; padding: 20px 18px 48px; }
+    .screen { display: none; padding: 24px 20px 60px; }
     .screen.active { display: block; }
 
     /* Header */
@@ -42,10 +44,16 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
-    .header h1 { font-size: 26px; font-weight: 700; }
-    .header h2 { font-size: 22px; font-weight: 600; }
+    .header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.2px;
+    }
+    .header h2 { font-size: 21px; font-weight: 600; }
     .back-btn {
       background: none;
       border: none;
@@ -57,6 +65,22 @@
       margin-left: -6px;
       flex-shrink: 0;
     }
+
+    /* Stats link in header */
+    .stats-link {
+      margin-left: auto;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .stats-link:active { color: var(--accent); border-color: var(--accent); }
 
     /* Buttons */
     .btn {
@@ -84,11 +108,11 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
     .filter-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       color: var(--muted);
@@ -98,9 +122,9 @@
     .chip-row + .filter-label { margin-top: 14px; }
 
     .chip {
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-radius: 20px;
-      border: 2px solid var(--border);
+      border: 1.5px solid var(--border);
       background: none;
       color: var(--muted);
       font-size: 14px;
@@ -108,34 +132,34 @@
       cursor: pointer;
       transition: all 0.12s;
     }
-    .chip.active          { border-color: var(--accent); color: var(--accent);  background: rgba(79,158,255,.12); }
+    .chip.active          { border-color: var(--accent); color: var(--accent);  background: rgba(124,106,247,.13); }
     .chip.active.c-green  { border-color: var(--green);  color: var(--green);   background: rgba(63,185,80,.12); }
     .chip.active.c-blue   { border-color: var(--blue);   color: var(--blue);    background: rgba(56,139,253,.12); }
     .chip.active.c-red    { border-color: var(--red);    color: var(--red);     background: rgba(248,81,73,.12); }
 
     /* Divider */
-    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
 
     /* Topic list */
     .topic-item {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
     }
-    .topic-item:active { filter: brightness(0.78); }
-    .topic-name  { font-size: 19px; font-weight: 600; }
-    .topic-meta  { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .topic-arrow { color: var(--muted); font-size: 22px; }
+    .topic-item:active { filter: brightness(0.82); }
+    .topic-name  { font-size: 20px; font-weight: 700; letter-spacing: -0.2px; }
+    .topic-meta  { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .topic-arrow { color: var(--border); font-size: 20px; }
 
     /* Dot badges */
     .dot {
-      width: 9px; height: 9px;
+      width: 8px; height: 8px;
       border-radius: 50%;
       display: inline-block;
       flex-shrink: 0;
@@ -151,37 +175,113 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 18px 20px;
       margin-bottom: 10px;
       cursor: pointer;
     }
-    .subsec-item:active { filter: brightness(0.78); }
-    .subsec-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-    .subsec-name { font-size: 17px; font-weight: 600; line-height: 1.35; flex: 1; padding-right: 10px; }
+    .subsec-item:active { filter: brightness(0.82); }
+    .subsec-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .subsec-name { font-size: 16px; font-weight: 600; line-height: 1.35; flex: 1; padding-right: 10px; }
     .subsec-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
     .rating-bar {
       display: flex;
-      height: 6px;
-      border-radius: 3px;
+      height: 8px;
+      border-radius: 4px;
       overflow: hidden;
       background: var(--border);
       margin-top: 10px;
     }
     .rbar-seg { height: 100%; }
+    .rbar-nums { display: flex; gap: 12px; margin-top: 7px; font-size: 12px; }
+    .rbar-num-g { color: var(--green); }
+    .rbar-num-b { color: var(--blue); }
+    .rbar-num-r { color: var(--red); }
+    .rbar-num-u { color: var(--muted); }
 
     /* Edit button */
     .edit-btn {
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 4px 8px;
       flex-shrink: 0;
       line-height: 1;
       border-radius: 6px;
     }
     .edit-btn:active { color: var(--accent); }
+
+    /* Study card image thumbnail */
+    .study-thumb {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+      display: block;
+    }
+    .study-thumb-expanded {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    /* Mic button */
+    .mic-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .mic-btn.listening {
+      background: var(--red);
+      border-color: var(--red);
+      animation: mic-pulse 1s infinite;
+    }
+    @keyframes mic-pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(248,81,73,0.5); }
+      50%       { opacity: 0.8; box-shadow: 0 0 0 6px rgba(248,81,73,0); }
+    }
+
+    /* Heatmap (Stats screen) */
+    .hm-topic-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 20px 0 8px;
+    }
+    .hm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .hm-cell {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      max-width: 150px;
+      line-height: 1.3;
+      opacity: 0.9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hm-cell:active { opacity: 0.65; }
 
     /* Action cards */
     .action-card {
@@ -195,8 +295,8 @@
       gap: 16px;
       cursor: pointer;
     }
-    .action-card:active { filter: brightness(0.78); }
-    .action-icon { font-size: 26px; line-height: 1; }
+    .action-card:active { filter: brightness(0.82); }
+    .action-icon { font-size: 24px; line-height: 1; }
     .action-text h3 { font-size: 17px; font-weight: 600; }
     .action-text p  { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
@@ -219,11 +319,11 @@
     .card-list-a { font-size: 14px; color: var(--muted); margin-top: 6px; padding-left: 17px; }
 
     /* Forms */
-    .form-group { margin-bottom: 18px; }
+    .form-group { margin-bottom: 20px; }
     label {
       display: block;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.7px;
       color: var(--muted);
@@ -246,27 +346,28 @@
 
     /* Study */
     .progress-wrap {
-      height: 4px;
+      height: 3px;
       background: var(--surface2);
       border-radius: 2px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       overflow: hidden;
     }
     .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
-    .card-progress { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .card-progress { font-size: 12px; color: var(--muted); margin-bottom: 16px; letter-spacing: 0.3px; }
 
     .card-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 20px;
-      margin-bottom: 18px;
+      padding: 26px 22px;
+      margin-bottom: 20px;
     }
     .card-question {
-      font-size: 22px;
-      font-weight: 600;
+      font-size: 24px;
+      font-weight: 700;
       line-height: 1.4;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+      letter-spacing: -0.3px;
     }
     .reveal-block {
       padding-top: 16px;
@@ -275,16 +376,15 @@
     }
     .reveal-label {
       font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
+      font-weight: 500;
       color: var(--muted);
       margin-bottom: 6px;
+      letter-spacing: 0.2px;
     }
-    .reveal-text { font-size: 20px; line-height: 1.45; }
+    .reveal-text { font-size: 19px; line-height: 1.5; }
     .user-ans-text { color: var(--muted); }
 
-    .rating-hint { font-size: 15px; color: var(--muted); text-align: center; margin-bottom: 12px; }
+    .rating-hint { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 12px; }
     .rating-row {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -309,7 +409,10 @@
 
 <!-- HOME -->
 <div id="screen-home" class="screen active">
-  <div class="header"><h1>Flashcards</h1></div>
+  <div class="header">
+    <h1>Naty's Study App</h1>
+    <button class="stats-link" onclick="showStats()">Stats</button>
+  </div>
 
   <div class="filter-section">
     <div class="filter-label">Filter by Topic</div>
@@ -324,7 +427,7 @@
     </div>
   </div>
 
-  <button class="btn btn-primary" onclick="studyFiltered()">Study Filtered Cards</button>
+  <button id="study-filtered-btn" class="btn btn-secondary" onclick="studyFiltered()">Study Filtered Cards</button>
   <div class="divider"></div>
   <div id="topic-list"></div>
   <button class="btn btn-secondary" onclick="goAddTopic()" style="margin-top:8px">+ New Topic</button>
@@ -415,6 +518,14 @@
     <label>Answer</label>
     <textarea id="new-card-a" placeholder="Enter the correct answer..."></textarea>
   </div>
+  <div class="form-group">
+    <label>Image (optional)</label>
+    <input type="file" id="new-card-file" accept="image/*" style="display:none"
+           onchange="handleImagePick(this, 'new-card-preview', 'add')" />
+    <button type="button" class="btn btn-secondary" style="margin-bottom:10px"
+            onclick="document.getElementById('new-card-file').click()">Add Image</button>
+    <img id="new-card-preview" style="display:none;max-width:100%;border-radius:10px;max-height:220px;object-fit:contain" />
+  </div>
   <button class="btn btn-primary" onclick="createCard()">Add Card</button>
 </div>
 
@@ -426,6 +537,49 @@
     <h2>Study</h2>
   </div>
   <div id="study-body"></div>
+</div>
+
+
+<!-- STATS -->
+<div id="screen-stats" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="showScreen('home')">&#8249;</button>
+    <h2>Performance</h2>
+  </div>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:4px">Tap a cell to study that subsection.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;color:var(--muted)">
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--green);margin-right:4px"></span>Got it</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--blue);margin-right:4px"></span>Practice</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--red);margin-right:4px"></span>Forgot</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--border);margin-right:4px"></span>Unrated</span>
+  </div>
+  <div id="stats-body"></div>
+</div>
+
+
+<!-- STUDY EDIT -->
+<div id="screen-study-edit" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="cancelStudyEdit()">&#8249;</button>
+    <h2>Edit Card</h2>
+  </div>
+  <div class="form-group">
+    <label>Question</label>
+    <textarea id="se-q" style="min-height:90px"></textarea>
+  </div>
+  <div class="form-group">
+    <label>Answer</label>
+    <textarea id="se-a" style="min-height:90px"></textarea>
+  </div>
+  <div class="form-group">
+    <label>Image (optional)</label>
+    <input type="file" id="se-file" accept="image/*" style="display:none"
+           onchange="handleImagePick(this, 'se-preview', 'edit')" />
+    <button type="button" class="btn btn-secondary" id="se-img-btn"
+            onclick="document.getElementById('se-file').click()">Add Image</button>
+    <img id="se-preview" style="display:none;max-width:100%;border-radius:10px;max-height:220px;object-fit:contain;margin-top:10px" />
+  </div>
+  <button class="btn btn-primary" onclick="saveStudyEditScreen()">Save</button>
 </div>
 
 
@@ -459,11 +613,11 @@ function storageSaveTopic(name) {
   return topic;
 }
 
-function storageSaveCard(topicId, question, answer) {
+function storageSaveCard(topicId, question, answer, image) {
   const data = loadData();
   const topic = data.topics.find(t => t.id === topicId);
   if (!topic) return null;
-  const card = { id: uid(), question: question.trim(), answer: answer.trim(), rating: null, subsection: null };
+  const card = { id: uid(), question: question.trim(), answer: answer.trim(), rating: null, subsection: null, image: image || null };
   topic.cards.push(card);
   saveData(data);
   return card;
@@ -477,12 +631,17 @@ function storageSetRating(topicId, cardId, rating) {
   if (card) { card.rating = rating; saveData(data); }
 }
 
-function storageUpdateCard(topicId, cardId, question, answer) {
+function storageUpdateCard(topicId, cardId, question, answer, image) {
   const data = loadData();
   const topic = data.topics.find(t => t.id === topicId);
   if (!topic) return;
   const card = topic.cards.find(c => c.id === cardId);
-  if (card) { card.question = question; card.answer = answer; saveData(data); }
+  if (card) {
+    card.question = question;
+    card.answer = answer;
+    if (image !== undefined) card.image = image || null;
+    saveData(data);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -795,6 +954,37 @@ function preloadIfEmpty() {
 }
 
 
+// ── Image Utilities ──────────────────────────────────────────
+function compressImage(file, callback) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX_W = 800;
+      let w = img.width, h = img.height;
+      if (w > MAX_W) { h = Math.round(h * MAX_W / w); w = MAX_W; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleImagePick(input, previewId, stateKey) {
+  const file = input.files[0];
+  if (!file) return;
+  compressImage(file, (base64) => {
+    if (stateKey === 'add') S.addCardImg = base64;
+    else                    S.editCardImg = base64;
+    const preview = document.getElementById(previewId);
+    if (preview) { preview.src = base64; preview.style.display = 'block'; }
+  });
+}
+
 // ── Utilities ───────────────────────────────────────────────
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -818,6 +1008,10 @@ function matchesRating(card, rating) {
   return card.rating === rating;
 }
 
+function formatTopicName(name) {
+  return name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
 
 // ── State ───────────────────────────────────────────────────
 const S = {
@@ -829,18 +1023,24 @@ const S = {
   deckIdx: 0,
   revealed: false,
   userAns: '',
+  addCardImg: null,      // base64 for new card image
+  editCardImg: undefined, // base64 for edit card (undefined = no change)
 };
 
 
 // ── Routing ─────────────────────────────────────────────────
 function showScreen(name) {
+  stopMic();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + name).classList.add('active');
   if (name === 'home')        renderHome();
   if (name === 'subsections') renderSubsections();
   if (name === 'topic')       renderTopic();
+  if (name === 'stats')       renderStats();
   window.scrollTo(0, 0);
 }
+
+function showStats() { showScreen('stats'); }
 
 function goAddTopic() {
   document.getElementById('new-topic-input').value = '';
@@ -851,6 +1051,10 @@ function goAddTopic() {
 function goAddCard() {
   document.getElementById('new-card-q').value = '';
   document.getElementById('new-card-a').value = '';
+  document.getElementById('new-card-file').value = '';
+  const prev = document.getElementById('new-card-preview');
+  if (prev) { prev.src = ''; prev.style.display = 'none'; }
+  S.addCardImg = null;
   showScreen('add-card');
   setTimeout(() => document.getElementById('new-card-q').focus(), 80);
 }
@@ -869,13 +1073,24 @@ function renderHome() {
   chipRow.innerHTML = '';
   addChip(chipRow, 'All Topics', 'all', S.filterTopics.length === 0, toggleTopicChip);
   data.topics.forEach(t =>
-    addChip(chipRow, t.name, t.id, S.filterTopics.includes(t.id), toggleTopicChip)
+    addChip(chipRow, formatTopicName(t.name), t.id, S.filterTopics.includes(t.id), toggleTopicChip)
   );
 
   // Sync rating chips
   document.querySelectorAll('[data-rating]').forEach(el =>
     el.classList.toggle('active', el.dataset.rating === S.filterRating)
   );
+
+  // Update study filtered button label with live count
+  const filteredTopics = S.filterTopics.length
+    ? data.topics.filter(t => S.filterTopics.includes(t.id))
+    : data.topics;
+  let filteredCount = 0;
+  filteredTopics.forEach(t => t.cards.forEach(c => {
+    if (matchesRating(c, S.filterRating)) filteredCount++;
+  }));
+  const studyBtn = document.getElementById('study-filtered-btn');
+  if (studyBtn) studyBtn.textContent = `Study ${filteredCount} Filtered Card${filteredCount !== 1 ? 's' : ''}`;
 
   // Topic list
   const listEl = document.getElementById('topic-list');
@@ -889,6 +1104,7 @@ function renderHome() {
     const b = topic.cards.filter(c => c.rating === 'blue').length;
     const r = topic.cards.filter(c => c.rating === 'red').length;
     const u = topic.cards.filter(c => !c.rating).length;
+    const total = topic.cards.length;
     const badges = [
       g ? `<span class="dot-badge"><span class="dot dot-green"></span>${g}</span>` : '',
       b ? `<span class="dot-badge"><span class="dot dot-blue"></span>${b}</span>`  : '',
@@ -899,16 +1115,16 @@ function renderHome() {
     el.className = 'topic-item';
     el.innerHTML = `
       <div>
-        <div class="topic-name">${esc(topic.name)}</div>
+        <div class="topic-name">${esc(formatTopicName(topic.name))}</div>
         <div class="topic-meta">
-          <span>${topic.cards.length} card${topic.cards.length !== 1 ? 's' : ''}</span>
+          <span>${total} card${total !== 1 ? 's' : ''}</span>
           ${badges}
         </div>
       </div>
       <div class="topic-arrow">&#8250;</div>`;
     el.addEventListener('click', () => {
       S.topicId = topic.id;
-      S.subsecRating = 'all';   // reset subsection filter on each topic open
+      S.subsecRating = 'all';
       showScreen('subsections');
     });
     listEl.appendChild(el);
@@ -947,7 +1163,7 @@ function renderSubsections() {
   const topic = data.topics.find(t => t.id === S.topicId);
   if (!topic) { showScreen('home'); return; }
 
-  document.getElementById('subsec-topic-title').textContent = topic.name;
+  document.getElementById('subsec-topic-title').textContent = formatTopicName(topic.name);
 
   // Sync rating chips on subsection screen
   document.querySelectorAll('[data-srating]').forEach(el =>
@@ -1001,7 +1217,14 @@ function renderSubsections() {
         ${bW ? `<div class="rbar-seg" style="width:${bW}%;background:var(--blue)"></div>`  : ''}
         ${rW ? `<div class="rbar-seg" style="width:${rW}%;background:var(--red)"></div>`   : ''}
         ${uW ? `<div class="rbar-seg" style="width:${uW}%;background:var(--border)"></div>` : ''}
-      </div>`;
+      </div>
+      ${(g || b || r || u) ? `
+      <div class="rbar-nums">
+        ${g ? `<span class="rbar-num-g">&#10003; ${g}</span>` : ''}
+        ${b ? `<span class="rbar-num-b">&#126; ${b}</span>` : ''}
+        ${r ? `<span class="rbar-num-r">&#10007; ${r}</span>` : ''}
+        ${u ? `<span class="rbar-num-u">${u} new</span>` : ''}
+      </div>` : ''}`;
     el.addEventListener('click', () => studySubsection(name));
     listEl.appendChild(el);
   });
@@ -1085,14 +1308,27 @@ function startEditCard(topicId, cardId) {
   if (!card) return;
   const el = document.querySelector(`[data-card-id="${cardId}"]`);
   if (!el) return;
+  S.editCardImg = undefined;
   el.innerHTML = `
     <div class="form-group" style="margin-bottom:10px">
       <label>Question</label>
       <textarea id="eq-${cardId}" style="min-height:80px">${esc(card.question)}</textarea>
     </div>
-    <div class="form-group" style="margin-bottom:12px">
+    <div class="form-group" style="margin-bottom:10px">
       <label>Answer</label>
       <textarea id="ea-${cardId}" style="min-height:80px">${esc(card.answer)}</textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Image (optional)</label>
+      <input type="file" id="ei-file-${cardId}" accept="image/*" style="display:none"
+             onchange="handleImagePick(this, 'ei-preview-${cardId}', 'edit')" />
+      <button type="button" class="btn btn-secondary" style="padding:12px 0;margin-bottom:10px"
+              onclick="document.getElementById('ei-file-${cardId}').click()">
+        ${card.image ? 'Change Image' : 'Add Image'}
+      </button>
+      <img id="ei-preview-${cardId}"
+           src="${esc(card.image || '')}"
+           style="display:${card.image ? 'block' : 'none'};max-width:100%;border-radius:10px;max-height:220px;object-fit:contain" />
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <button class="btn btn-primary" style="padding:12px 0" onclick="saveEditCard('${topicId}','${cardId}')">Save</button>
@@ -1106,7 +1342,7 @@ function saveEditCard(topicId, cardId) {
   const a = document.getElementById(`ea-${cardId}`)?.value.trim();
   if (!q) { alert('Question cannot be empty.'); return; }
   if (!a) { alert('Answer cannot be empty.'); return; }
-  storageUpdateCard(topicId, cardId, q, a);
+  storageUpdateCard(topicId, cardId, q, a, S.editCardImg);
   renderTopic();
 }
 
@@ -1135,7 +1371,7 @@ function createCard() {
   const a = document.getElementById('new-card-a').value.trim();
   if (!q) { alert('Please enter a question.'); return; }
   if (!a) { alert('Please enter an answer.'); return; }
-  storageSaveCard(S.topicId, q, a);
+  storageSaveCard(S.topicId, q, a, S.addCardImg);
   showScreen('topic');
 }
 
@@ -1196,7 +1432,10 @@ function renderStudyCard() {
       <div class="card-box">
         <div class="card-question">${esc(card.question)}</div>
         <div class="form-group" style="margin-bottom:14px">
-          <label>Your Answer</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <label style="margin:0">Your Answer</label>
+            <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Voice input">&#127908;</button>
+          </div>
           <textarea id="user-ans" placeholder="Type your answer..."></textarea>
         </div>
         <button class="btn btn-primary" onclick="revealAnswer()">Reveal Answer</button>
@@ -1216,23 +1455,182 @@ function renderStudyCard() {
           <div class="reveal-label">Correct Answer</div>
           <div class="reveal-text">${esc(card.answer)}</div>
         </div>
+        ${card.image ? `
+          <div style="margin-top:14px">
+            <img id="study-card-img" src="${esc(card.image)}" alt=""
+                 class="study-thumb"
+                 onclick="toggleStudyImage(this)"
+                 onerror="this.style.display='none'" />
+          </div>` : ''}
       </div>
       <div class="rating-hint">How did you do?</div>
       <div class="rating-row">
         <button class="btn btn-green" onclick="rateCard('green')">Got it</button>
         <button class="btn btn-blue"  onclick="rateCard('blue')">Practice</button>
         <button class="btn btn-red"   onclick="rateCard('red')">Forgot</button>
-      </div>`;
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <button class="edit-btn" onclick="openStudyEdit()">Edit card</button>
+      </div>
+`;
   }
 }
 
+function openStudyEdit() {
+  const card = S.deck[S.deckIdx];
+  S.editCardImg = undefined;
+  document.getElementById('se-q').value = card.question;
+  document.getElementById('se-a').value = card.answer;
+  document.getElementById('se-file').value = '';
+  const btn = document.getElementById('se-img-btn');
+  const preview = document.getElementById('se-preview');
+  if (card.image) {
+    btn.textContent = 'Change Image';
+    preview.src = card.image;
+    preview.style.display = 'block';
+  } else {
+    btn.textContent = 'Add Image';
+    preview.src = '';
+    preview.style.display = 'none';
+  }
+  stopMic();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-study-edit').classList.add('active');
+  window.scrollTo(0, 0);
+  setTimeout(() => document.getElementById('se-q')?.focus(), 80);
+}
+
+function cancelStudyEdit() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-study').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function saveStudyEditScreen() {
+  const card = S.deck[S.deckIdx];
+  const q = document.getElementById('se-q')?.value.trim();
+  const a = document.getElementById('se-a')?.value.trim();
+  if (!q) { alert('Question cannot be empty.'); return; }
+  if (!a) { alert('Answer cannot be empty.'); return; }
+  storageUpdateCard(card.topicId, card.id, q, a, S.editCardImg);
+  card.question = q;
+  card.answer = a;
+  if (S.editCardImg !== undefined) card.image = S.editCardImg || null;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-study').classList.add('active');
+  window.scrollTo(0, 0);
+  renderStudyCard();
+}
+
 function revealAnswer() {
+  stopMic();
   S.userAns  = document.getElementById('user-ans')?.value || '';
   S.revealed = true;
   renderStudyCard();
 }
 
+// ── Voice Input ──────────────────────────────────────────────
+let micRecognition = null;
+
+function stopMic() {
+  if (micRecognition) { try { micRecognition.stop(); } catch(e) {} micRecognition = null; }
+  document.getElementById('mic-btn')?.classList.remove('listening');
+}
+
+function toggleMic() {
+  const btn = document.getElementById('mic-btn');
+  if (!btn) return;
+  if (micRecognition) { stopMic(); return; }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Voice input is not supported in this browser. Try Chrome on Android.'); return; }
+
+  const recognition = new SR();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = navigator.language || 'en-US';
+
+  recognition.onstart = () => btn.classList.add('listening');
+
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    const ta = document.getElementById('user-ans');
+    if (ta) ta.value = ta.value ? ta.value + ' ' + transcript : transcript;
+  };
+
+  recognition.onend = () => { btn.classList.remove('listening'); micRecognition = null; };
+  recognition.onerror = () => { btn.classList.remove('listening'); micRecognition = null; };
+
+  micRecognition = recognition;
+  recognition.start();
+}
+
+// ── Image Toggle (study) ─────────────────────────────────────
+function toggleStudyImage(img) {
+  img.classList.toggle('study-thumb-expanded');
+}
+
+// ── Stats / Heatmap ──────────────────────────────────────────
+function renderStats() {
+  const data = loadData();
+  const el = document.getElementById('stats-body');
+  el.innerHTML = '';
+
+  if (!data.topics.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">&#128202;</div>No data yet.</div>';
+    return;
+  }
+
+  data.topics.forEach(topic => {
+    const subsecs = getSubsections(topic);
+    if (!subsecs.length) return;
+
+    const label = document.createElement('div');
+    label.className = 'hm-topic-label';
+    label.textContent = formatTopicName(topic.name);
+    el.appendChild(label);
+
+    const row = document.createElement('div');
+    row.className = 'hm-row';
+
+    subsecs.forEach(name => {
+      const cards = topic.cards.filter(c => (c.subsection || '(No subsection)') === name);
+      const g = cards.filter(c => c.rating === 'green').length;
+      const b = cards.filter(c => c.rating === 'blue').length;
+      const r = cards.filter(c => c.rating === 'red').length;
+      const u = cards.filter(c => !c.rating).length;
+      const total = cards.length;
+      const max = Math.max(g, b, r, u);
+
+      let color = 'var(--border)';
+      if (total > 0 && max > 0) {
+        if (g === max && g > 0)      color = 'var(--green)';
+        else if (b === max && b > 0) color = 'var(--blue)';
+        else if (r === max && r > 0) color = 'var(--red)';
+      }
+
+      const cell = document.createElement('button');
+      cell.className = 'hm-cell';
+      cell.style.background = color;
+      cell.title = name + ` (${total} cards)`;
+      cell.textContent = name.length > 18 ? name.slice(0, 16) + '\u2026' : name;
+      cell.addEventListener('click', () => {
+        S.topicId = topic.id;
+        S.subsecRating = 'all';
+        const studyCards = topic.cards.filter(c => (c.subsection || '(No subsection)') === name);
+        if (!studyCards.length) { alert('No cards in this subsection.'); return; }
+        launchStudy(shuffle(studyCards.map(c => ({ ...c, topicId: topic.id }))));
+      });
+      row.appendChild(cell);
+    });
+
+    el.appendChild(row);
+  });
+}
+
+
 function rateCard(rating) {
+  stopMic();
   const card = S.deck[S.deckIdx];
   storageSetRating(card.topicId, card.id, rating);
   S.deckIdx++;
